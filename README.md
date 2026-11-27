@@ -1,0 +1,45 @@
+# 🌍 Terra — Geography Games & World Learning
+
+A web app for playing geography games, studying the world, and keeping up with global news.
+
+## Features
+
+**🎮 Games** (each earns XP and tracks your personal best)
+- **Pinpoint**: find countries on a blank, zoomable world map
+- **Flag Frenzy**: flag → country, or country → flag
+- **Capital Cities**: multiple choice or typing (small typos are accepted)
+- **Compass Hunt**: a daily mystery country you find from distance and direction clues, plus an unlimited mode
+- **Silhouette**: name the country from its outline
+- **Bigger or Smaller**: population and area streaks
+- **Border Patrol**: which country shares a border?
+- **Name Them All**: type every country in a region before the timer runs out
+- **Geo Trivia**: rivers, mountains, oceans, climate, plate tectonics and more
+
+Most games can be filtered by continent.
+
+**📚 Study**
+- **Interactive Atlas**: click any country for its capital, population, area, density, languages, currency, neighbours, outline and a Wikipedia summary. You can colour the map by continent, population, area or density, and compare two countries side by side.
+- **Flashcards**: spaced repetition (Leitner boxes) for flags, capitals, shapes and country facts
+- **Lessons**: 8 short explainers (the global grid, continents, plate tectonics, climate zones, map projections, population, water, borders), each with a quiz
+
+**🗞️ World Desk**
+- Wikipedia's *In the news*, *On this day*, picture of the day and featured article
+- Recent headlines for any country (GDELT)
+- A "global snapshot" of rankings and stats built from the country dataset
+
+Progress (XP, levels, streaks, flashcard boxes, lessons) is saved in the browser's `localStorage`. There are no accounts and no backend.
+
+## Development
+
+```bash
+npm install
+npm run dev      # start the dev server
+npm run build    # production build in dist/
+npm run preview  # serve the built app
+npm run data     # regenerate src/data/countries.json from the world-countries package
+```
+
+The production build uses relative paths, so `dist/` can be served from any static host (GitHub Pages, Netlify, etc.).
+
+## Tech
+Vanilla JS with a hash router, built with Vite. Maps are drawn with `d3-geo`/`d3-zoom` from Natural Earth 1:50m TopoJSON (`world-atlas`). Country data comes from `world-countries` (mledoze/countries), and flag images from flagcdn.com, with emoji as a fallback. Population figures are rounded mid-2020s estimates, meant for learning.

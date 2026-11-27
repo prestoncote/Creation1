@@ -1,0 +1,13 @@
+// Game registry: metadata + lazy loader.
+export const GAMES = [
+  { id: 'pinpoint', emoji: '📍', title: 'Pinpoint', tag: 'Map', desc: 'Find countries on a blank world map.', how: 'A country name appears — click it on the map. You get 3 tries per country; the map zooms and reveals the answer if you miss. Scroll or pinch to zoom; tiny nations appear as dots.', load: () => import('./pinpoint.js') },
+  { id: 'flags', emoji: '🏁', title: 'Flag Frenzy', tag: 'Flags', desc: 'Identify countries from their flags — or the other way round.', how: 'Pick the right answer out of four. Use number keys 1–4 for speed.', load: () => import('./flags.js') },
+  { id: 'capitals', emoji: '🏛️', title: 'Capital Cities', tag: 'Capitals', desc: 'Match countries to their capitals.', how: 'Choose from four options, or switch to Typing mode for a tougher challenge (small typos are forgiven).', load: () => import('./capitals.js') },
+  { id: 'compass', emoji: '🧭', title: 'Compass Hunt', tag: 'Daily', desc: 'Deduce a mystery country from distance and direction clues.', how: 'Guess any country. You’ll see how far away the mystery country is, which direction to head, and how close you are. Six guesses. The Daily puzzle is the same for everyone.', load: () => import('./compass.js') },
+  { id: 'silhouette', emoji: '🔲', title: 'Silhouette', tag: 'Shapes', desc: 'Recognise countries by their outline alone.', how: 'A country’s shape is shown without context. Pick its name from four options.', load: () => import('./silhouette.js') },
+  { id: 'higherlower', emoji: '⚖️', title: 'Bigger or Smaller', tag: 'Stats', desc: 'Population and area showdowns — how long can your streak last?', how: 'Is the second country bigger or smaller than the first? One mistake ends the run.', load: () => import('./higherlower.js') },
+  { id: 'borders', emoji: '🛂', title: 'Border Patrol', tag: 'Neighbours', desc: 'Which country shares a border with…?', how: 'Pick the one country that borders the target. The map shows the answer afterwards.', load: () => import('./borders.js') },
+  { id: 'nameall', emoji: '⌨️', title: 'Name Them All', tag: 'Recall', desc: 'Type every country in a region against the clock.', how: 'Start typing country names — correct ones fill in on the map automatically. Give up any time to see what you missed.', load: () => import('./nameall.js') },
+  { id: 'trivia', emoji: '🧠', title: 'Geo Trivia', tag: 'Knowledge', desc: 'Rivers, mountains, oceans, climate and more.', how: 'Answer general geography questions and learn a fact after each one.', load: () => import('./trivia.js') },
+];
+export const GAME = Object.fromEntries(GAMES.map((g) => [g.id, g]));

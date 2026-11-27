@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terra — Geography Games & World Learning</title>
+    <meta name="description" content="Geography games, flashcards, lessons, an interactive atlas and world news — all in one place." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#/"><span class="logo">🌍</span><span>Terra</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/games" data-nav="games">Games</a>
+        <a href="#/atlas" data-nav="atlas">Atlas</a>
+        <a href="#/study" data-nav="study">Flashcards</a>
+        <a href="#/learn" data-nav="learn">Lessons</a>
+        <a href="#/news" data-nav="news">World Desk</a>
+      </nav>
+      <div class="top-right">
+        <a class="xp-pill" href="#/progress" title="Your progress"><span class="lvl">Lv 1</span><span class="xpv">0 XP</span></a>
+        <button class="theme-btn" aria-label="Toggle dark mode">🌓</button>
+      </div>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <nav class="bottom-nav" aria-label="Mobile">
+      <a href="#/" data-nav="home"><span>🏠</span>Home</a>
+      <a href="#/games" data-nav="games"><span>🎮</span>Games</a>
+      <a href="#/atlas" data-nav="atlas"><span>🗺️</span>Atlas</a>
+      <a href="#/study" data-nav="study"><span>🃏</span>Study</a>
+      <a href="#/news" data-nav="news"><span>🗞️</span>News</a>
+    </nav>
+    <footer class="footer">
+      <p>Terra · Map data © <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · Country data: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> · Flags: <a href="https://flagcdn.com" target="_blank" rel="noopener">flagcdn</a> · News: Wikipedia & GDELT</p>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
