@@ -1,0 +1,28 @@
+// Firebase setup. Online features (accounts, leaderboards, PvP) turn on only when a config is provided
+// through Vite env vars (see .env.example). Without one, the app runs fully offline.
+import { initializeApp } from 'firebase/app';
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+
+const env = import.meta.env;
+const config = {
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
+};
+
+export const online = !!(config.apiKey && config.projectId);
+export let auth = null;
+export let db = null;
+
+if (online) {
+  const app = initializeApp(config);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  if (env.VITE_USE_EMULATORS === '1') {
+    const host = env.VITE_EMULATOR_HOST || '127.0.0.1';
+    connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(db, host, 8080);
+  }
+}

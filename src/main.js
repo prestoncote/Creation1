@@ -8,6 +8,11 @@ import * as study from './pages/study.js';
 import * as learn from './pages/learn.js';
 import * as news from './pages/news.js';
 import * as progress from './pages/progress.js';
+import * as online from './pages/online.js';
+import * as leaderboards from './pages/leaderboards.js';
+import * as signin from './pages/signin.js';
+import { account } from './lib/account.js';
+import { esc } from './lib/util.js';
 
 const app = document.getElementById('app');
 let cleanup = null;
@@ -41,6 +46,9 @@ async function route() {
       case 'learn': r = learn.render(app, { id: parts[1] }); break;
       case 'news': r = news.render(app, {}, query); break;
       case 'progress': r = progress.render(app); break;
+      case 'online': r = online.render(app, {}, query); break;
+      case 'leaderboards': r = leaderboards.render(app, {}, query); break;
+      case 'signin': r = signin.render(app, {}, query); break;
       default: app.innerHTML = `<div class="card"><h2>Page not found</h2><a href="#/">Go home</a></div>`;
     }
     if (typeof r === 'function') cleanup = r;
@@ -77,6 +85,35 @@ document.querySelector('.theme-btn').onclick = () => {
   applyTheme(store.get().theme);
 };
 
+// Account chip in the header
+const acct = document.querySelector('.acct');
+let lastUid;
+account.onChange((u) => {
+  if (!account.online) return;
+  if (!u) {
+    acct.innerHTML = `<a class="btn signin-btn" href="#/signin">Sign in</a>`;
+  } else {
+    const photo = account.photo();
+    const pic = photo && /^https:\/\//.test(photo) ? `<img class="avatar" src="${esc(photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="avatar">${esc(account.name().slice(0, 1).toUpperCase())}</span>`;
+    acct.innerHTML = `<details class="acct-menu"><summary aria-label="Account">${pic}</summary><div class="acct-pop card">
+      <b>${esc(account.name())}</b><div class="muted small">${account.isGuest() ? 'Guest account' : esc(u.email || '')}</div>
+      <a href="#/progress">Profile & progress</a><a href="#/online">Online duels</a><a href="#/leaderboards">Leaderboards</a>
+      <button class="linkish signout">Sign out</button></div></details>`;
+    acct.querySelector('.signout').onclick = async () => {
+      await account.signOut();
+      location.hash = '#/';
+    };
+    acct.querySelectorAll('.acct-pop a').forEach((a) => a.addEventListener('click', () => acct.querySelector('details').removeAttribute('open')));
+  }
+  // Pages that depend on who is signed in re-render when that changes.
+  const uid = u?.uid || null;
+  if (lastUid !== undefined && uid !== lastUid && ['online', 'signin', 'progress', 'leaderboards'].includes(current)) {
+    current = null;
+    route();
+  }
+  lastUid = uid;
+});
+
 window.addEventListener('hashchange', route);
 updatePill();
-route();
+account.ready.then(route);

@@ -4,6 +4,8 @@ import { COUNTRIES, pool, fmtPop, BY_ID } from '../data/countries.js';
 import { countryInput } from '../lib/countryInput.js';
 import { h, esc, haversine, bearing, compassArrow, compassName, dayKey, seeded, pick } from '../lib/util.js';
 import { store } from '../lib/store.js';
+import { submitScore, dailyBoard } from '../lib/leaderboard.js';
+import { account } from '../lib/account.js';
 
 const MAX = 6;
 const eligible = COUNTRIES.filter((c) => c.independent && (c.population ?? 0) >= 0.5);
@@ -25,6 +27,7 @@ export async function play(root, meta, params = {}) {
   const target = daily ? dailyTarget(key) : pick(pool(cfg.region, eligible));
   const saved = daily ? (st.daily[key] ||= { guesses: [], done: false, won: false }) : { guesses: [], done: false, won: false };
 
+  const started = performance.now();
   root.innerHTML = '';
   const update = hud(root, { ...meta, title: daily ? `${meta.title} · Daily ${key}` : meta.title });
   const layout = h(`<div class="compass-layout">
@@ -110,7 +113,13 @@ export async function play(root, meta, params = {}) {
       const score = won ? MAX + 1 - guesses.length : 0;
       store.record(meta.id, score);
       store.addXP(won ? 20 + score * 10 : 5);
+      if (daily && won) {
+        submitScore(dailyBoard(key), score, performance.now() - started).then((r) => {
+          if (r) endEl.querySelector('.card').insertAdjacentHTML('beforeend', `<p class="small">🏆 You're <b>#${r.rank}</b> on <a href="#/leaderboards?board=${dailyBoard(key)}">today's leaderboard</a>.</p>`);
+        });
+      }
     }
+    if (daily && account.online && !account.signedIn()) endEl.querySelector('.card').insertAdjacentHTML('beforeend', `<p class="small muted"><a href="#/signin">Sign in</a> to compete on the daily leaderboard.</p>`);
   }
 
   clues();

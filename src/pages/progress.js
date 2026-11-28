@@ -1,7 +1,8 @@
-import { h, esc } from '../lib/util.js';
+import { h, esc, toast } from '../lib/util.js';
 import { store, TITLES } from '../lib/store.js';
 import { GAMES } from '../games/index.js';
 import { LESSONS } from '../data/lessons.js';
+import { account } from '../lib/account.js';
 
 export function render(root) {
   const st = store.get();
@@ -14,6 +15,15 @@ export function render(root) {
   root.appendChild(
     h(`<div>
     <div class="page-head"><h1>🏆 Your Progress</h1></div>
+    ${
+      account.online
+        ? account.signedIn()
+          ? `<section class="card acct-card"><div><h3>Account</h3><p class="muted small">${account.isGuest() ? 'Guest account. Your progress lives on this device only.' : `Signed in as ${esc(account.user().email || account.name())}. Your XP syncs across devices.`}</p></div>
+             <form class="row rename"><label class="field grow"><span>Leaderboard name</span><input id="display-name" type="text" maxlength="24" value="${esc(account.name())}"></label><button class="btn">Save name</button></form>
+             <p class="muted small">Duel rating <b>${Math.round(account.profile()?.pvp?.rating ?? 1000)}</b> · ${account.profile()?.pvp?.wins ?? 0} wins · ${account.profile()?.pvp?.losses ?? 0} losses</p></section>`
+          : `<section class="card acct-card"><h3>Save your progress online</h3><p class="muted">Sign in to sync XP across devices, get on the leaderboards and play online duels.</p><a class="btn primary" href="#/signin?next=%23%2Fprogress">Sign in</a></section>`
+        : ''
+    }
     <section class="card level-card">
       <div class="level-ring"><span>${lv.level}</span></div>
       <div class="grow">
@@ -42,6 +52,11 @@ export function render(root) {
     </section>
   </div>`)
   );
+  root.querySelector('.rename')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await account.rename(root.querySelector('#display-name').value);
+    toast('Name saved');
+  });
   // In-page confirmation (browser confirm() dialogs are blocked in some embedded viewers).
   const btn = root.querySelector('.reset');
   btn.onclick = () => {

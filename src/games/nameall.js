@@ -81,6 +81,7 @@ export async function play(root, meta) {
     bar.querySelector('.done').onclick = () =>
       results(root, {
         meta,
+        board: 'nameall-' + cfg.region.replace(/ /g, '_'),
         score: found.size,
         max: list.length,
         xpPer: 5,

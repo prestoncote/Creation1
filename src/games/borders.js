@@ -42,5 +42,5 @@ export async function play(root, meta) {
     if (ok) score++;
     review.push({ ok, html: `${c.flag} ${esc(c.name)} ↔ ${answer.flag} ${esc(answer.name)}` });
   }
-  results(root, { meta, score, max: qs.length, xpPer: 12, review, onReplay: () => play(root, meta) });
+  results(root, { meta, board: cfg.region === 'World' && cfg.n === '20' ? 'borders' : null, score, max: qs.length, xpPer: 12, review, onReplay: () => play(root, meta) });
 }

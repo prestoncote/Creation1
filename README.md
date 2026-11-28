@@ -22,12 +22,17 @@ Most games can be filtered by continent.
 - **Flashcards**: spaced repetition (Leitner boxes) for flags, capitals, shapes and country facts
 - **Lessons**: 8 short explainers (the global grid, continents, plate tectonics, climate zones, map projections, population, water, borders), each with a quiz
 
+**🌐 Online** (needs a Firebase project, see [SETUP.md](SETUP.md))
+- **Accounts:** Google, email/password, or guest play. XP syncs across devices.
+- **Duels:** real-time 1v1 matches in four modes (Flag Duel, Capital Clash, Shape Showdown, Trivia Battle). Use quick match against strangers, or a private room code to play a friend. Includes Elo ratings and rematches.
+- **Leaderboards:** a global board for each game's ranked setup, a daily Compass Hunt board, top XP, and duel ratings.
+
 **🗞️ World Desk**
 - Wikipedia's *In the news*, *On this day*, picture of the day and featured article
 - Recent headlines for any country (GDELT)
 - A "global snapshot" of rankings and stats built from the country dataset
 
-Progress (XP, levels, streaks, flashcard boxes, lessons) is saved in the browser's `localStorage`. There are no accounts and no backend.
+Without Firebase, the app runs fully offline and saves progress in the browser's `localStorage`.
 
 ## Development
 
@@ -37,6 +42,8 @@ npm run dev      # start the dev server
 npm run build    # production build in dist/
 npm run preview  # serve the built app
 npm run data     # regenerate src/data/countries.json from the world-countries package
+npm run emulators && npm run dev:emulator   # test online features locally (two terminals)
+npm run deploy   # build and deploy to Firebase Hosting
 ```
 
 The production build uses relative paths, so `dist/` can be served from any static host (GitHub Pages, Netlify, etc.).

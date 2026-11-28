@@ -57,7 +57,7 @@ export async function play(root, meta) {
           a = b;
           round();
         } else {
-          results(root, { meta, score: streak, max: 0, xpPer: 8, summary: `Your streak: <b>${streak}</b> correct in a row comparing ${M.label}.`, review, onReplay: () => play(root, meta) });
+          results(root, { meta, board: cfg.region === 'World' ? 'higherlower-' + cfg.metric : null, score: streak, max: 0, xpPer: 8, summary: `Your streak: <b>${streak}</b> correct in a row comparing ${M.label}.`, review, onReplay: () => play(root, meta) });
         }
       }, 1300);
     };

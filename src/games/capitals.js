@@ -35,7 +35,7 @@ export async function play(root, meta) {
     if (ok) score++;
     review.push({ ok, html: `${c.flag} ${esc(c.name)} — ${esc(c.capital[0])}` });
   }
-  results(root, { meta, score, max: qs.length, xpPer: cfg.mode === 'type' ? 15 : 10, review, onReplay: () => play(root, meta) });
+  results(root, { meta, board: cfg.region === 'World' && cfg.n === '20' && cfg.dir === 'c2cap' ? 'capitals' : null, score, max: qs.length, xpPer: cfg.mode === 'type' ? 15 : 10, review, onReplay: () => play(root, meta) });
 }
 
 function typed(stage, prompt, answers, explain) {

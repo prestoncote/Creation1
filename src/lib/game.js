@@ -1,6 +1,10 @@
 import { h, esc } from './util.js';
 import { store } from './store.js';
 import { CONTINENTS } from '../data/countries.js';
+import { submitScore, BOARD } from './leaderboard.js';
+import { account } from './account.js';
+
+let t0 = performance.now(); // start of the current game, set when its HUD appears
 
 /** Setup screen. fields: [{key, label, options:[{value,label}], default}] */
 export function setup(root, meta, fields = [], { region = true } = {}) {
@@ -22,6 +26,7 @@ export function setup(root, meta, fields = [], { region = true } = {}) {
         </div>
       </div>
       <div class="how"><b>How to play:</b> ${meta.how}</div>
+      ${meta.ranked ? `<div class="ranked-note">🏆 <b>Ranked setup:</b> ${esc(meta.ranked)}. ${account.online ? (account.signedIn() ? 'Your best run goes on the global leaderboard.' : '<a href="#/signin">Sign in</a> to post scores to the global leaderboard.') : ''}</div>` : ''}
       <form class="setup-form">
         ${all
           .map(
@@ -58,6 +63,7 @@ export function setup(root, meta, fields = [], { region = true } = {}) {
 
 /** Header for an in-progress game. Returns updater. */
 export function hud(root, meta) {
+  t0 = performance.now();
   const el = h(`
     <div class="hud">
       <a class="back" href="#/games" aria-label="Back to games">←</a>
@@ -127,7 +133,8 @@ export function mcq(container, { prompt, options, explain, onAnswer }) {
 }
 
 /** Results card; awards XP. */
-export function results(root, { meta, score, max, xpPer = 10, summary = '', review = [], onReplay }) {
+export function results(root, { meta, score, max, xpPer = 10, summary = '', review = [], onReplay, board = null }) {
+  const ms = performance.now() - t0;
   const xp = Math.round(score * xpPer);
   const isBest = store.record(meta.id, score);
   store.addXP(xp);
@@ -143,6 +150,7 @@ export function results(root, { meta, score, max, xpPer = 10, summary = '', revi
       <div class="score-big">${score}${max ? `<small>/${max}</small>` : ''}</div>
       ${isBest ? '<div class="badge gold">New personal best!</div>' : ''}
       <p class="muted">+${xp} XP earned</p>
+      ${board ? `<div class="lb-result muted small">${account.online ? (account.signedIn() ? 'Posting to the leaderboard…' : '<a href="#/signin">Sign in</a> to put this score on the global leaderboard.') : ''}</div>` : ''}
       ${summary ? `<p>${summary}</p>` : ''}
       ${
         review.length
@@ -159,4 +167,11 @@ export function results(root, { meta, score, max, xpPer = 10, summary = '', revi
     </section>`)
   );
   root.querySelector('.replay').onclick = onReplay;
+  if (board) {
+    submitScore(board, score, ms).then((r) => {
+      const el = root.querySelector('.lb-result');
+      if (!el || !r) return;
+      el.innerHTML = `${r.posted ? '🏆 New leaderboard best! ' : ''}You're <b>#${r.rank}</b> on the <a href="#/leaderboards?board=${encodeURIComponent(board)}">${esc(BOARD[board]?.title || 'leaderboard')}</a> board.`;
+    });
+  }
 }

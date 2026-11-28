@@ -33,5 +33,5 @@ export async function play(root, meta) {
     if (ok) score++;
     review.push({ ok, html: `${esc(t.q)} — <b>${esc(t.a)}</b>` });
   }
-  results(root, { meta, score, max: qs.length, xpPer: 10, review, onReplay: () => play(root, meta) });
+  results(root, { meta, board: cfg.cat === 'All' && cfg.n === '20' ? 'trivia' : null, score, max: qs.length, xpPer: 10, review, onReplay: () => play(root, meta) });
 }

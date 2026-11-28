@@ -1,0 +1,62 @@
+rules_version = '2';
+// Security rules for Terra. Scores are submitted by the browser, so these rules keep data well-formed
+// and owned by the right player; they cannot prove a score was earned honestly.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isName(s) { return s is string && s.size() > 0 && s.size() <= 24; }
+
+    // Player profiles: anyone signed in can read (for leaderboards); only the owner writes.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && (!('name' in request.resource.data) || isName(request.resource.data.name))
+        && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp < 10000000));
+      allow delete: if false;
+    }
+
+    // Leaderboard entries: id is "<board>__<uid>"; each player only writes their own best.
+    match /scores/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && id == request.resource.data.board + '__' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.board is string && request.resource.data.board.size() <= 40
+        && isName(request.resource.data.name)
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000
+        && request.resource.data.ms is int && request.resource.data.ms >= 0;
+      allow delete: if false;
+    }
+
+    // Head-to-head matches.
+    match /matches/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.order == [request.auth.uid]
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.mode in ['flags', 'capitals', 'silhouette', 'trivia'];
+      // Host may close a room nobody has joined.
+      allow delete: if signedIn() && resource.data.host == request.auth.uid && resource.data.status == 'waiting';
+      allow update: if signedIn() && (isJoin() || isPlayerMove());
+
+      // A second player joins an open room.
+      function isJoin() {
+        return resource.data.status == 'waiting'
+          && resource.data.order.size() == 1
+          && request.resource.data.order == resource.data.order.concat([request.auth.uid])
+          && request.resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order', 'players', 'hb', 'status', 'startAt'])
+          && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([request.auth.uid]);
+      }
+      // A player in the match records their own answers / heartbeat, ends it, or offers a rematch.
+      function isPlayerMove() {
+        return request.auth.uid in resource.data.order
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers', 'hb', 'status', 'rematch', 'rematchBy'])
+          && request.resource.data.get('answers', {}).diff(resource.data.get('answers', {})).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.get('hb', {}).diff(resource.data.get('hb', {})).affectedKeys().hasOnly([request.auth.uid])
+          && (!('status' in request.resource.data) || request.resource.data.status in ['active', 'done']);
+      }
+    }
+  }
+}

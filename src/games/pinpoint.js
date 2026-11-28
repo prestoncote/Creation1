@@ -61,7 +61,7 @@ export async function play(root, meta) {
     }, ms);
   }
   const finish = () =>
-    results(root, { meta, score, max: qs.length * 3, xpPer: 4, summary: '3 points for a first-try find, 2 for second, 1 for third.', review, onReplay: () => play(root, meta) });
+    results(root, { meta, board: cfg.region === 'World' && cfg.n === '20' ? 'pinpoint' : null, score, max: qs.length * 3, xpPer: 4, summary: '3 points for a first-try find, 2 for second, 1 for third.', review, onReplay: () => play(root, meta) });
   show();
 }
 

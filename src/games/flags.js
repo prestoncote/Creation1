@@ -29,5 +29,5 @@ export async function play(root, meta) {
     if (ok) score++;
     review.push({ ok, html: `${c.flag} ${esc(c.name)}` });
   }
-  results(root, { meta, score, max: qs.length, xpPer: 10, review, onReplay: () => play(root, meta) });
+  results(root, { meta, board: cfg.region === 'World' && cfg.n === '20' && cfg.mode === 'f2c' ? 'flags' : null, score, max: qs.length, xpPer: 10, review, onReplay: () => play(root, meta) });
 }
