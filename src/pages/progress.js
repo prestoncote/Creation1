@@ -42,10 +42,21 @@ export function render(root) {
     </section>
   </div>`)
   );
-  root.querySelector('.reset').onclick = () => {
-    if (confirm('Erase all XP, bests, flashcard progress and lessons?')) {
+  // In-page confirmation (browser confirm() dialogs are blocked in some embedded viewers).
+  const btn = root.querySelector('.reset');
+  btn.onclick = () => {
+    if (btn.dataset.armed) {
       store.reset();
       render(root);
+      return;
     }
+    btn.dataset.armed = '1';
+    btn.textContent = 'Click again to erase everything';
+    btn.classList.add('bad-btn');
+    setTimeout(() => {
+      delete btn.dataset.armed;
+      btn.textContent = 'Reset all progress';
+      btn.classList.remove('bad-btn');
+    }, 4000);
   };
 }
