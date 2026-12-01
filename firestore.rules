@@ -23,7 +23,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.board is string && request.resource.data.board.size() <= 40
         && isName(request.resource.data.name)
-        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 1000
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000
         && request.resource.data.ms is int && request.resource.data.ms >= 0;
       allow delete: if false;
     }

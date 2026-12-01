@@ -13,15 +13,24 @@
   <body>
     <header class="topbar">
       <a class="brand" href="#/"><span class="logo">🌍</span><span>Terra</span></a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
       <nav class="nav" aria-label="Main">
         <a href="#/" data-nav="home">Home</a>
         <a href="#/games" data-nav="games">Games</a>
+        <a href="#/play/geofinder" data-nav="geofinder">Geo Finder</a>
+        <a href="#/wars" data-nav="wars">War Atlas</a>
         <a href="#/atlas" data-nav="atlas">Atlas</a>
-        <a href="#/study" data-nav="study">Flashcards</a>
-        <a href="#/learn" data-nav="learn">Lessons</a>
         <a href="#/online" data-nav="online">Duels</a>
         <a href="#/leaderboards" data-nav="leaderboards">Leaderboards</a>
-        <a href="#/news" data-nav="news">World Desk</a>
+        <details class="nav-more">
+          <summary data-nav-group="learn">Learn ▾</summary>
+          <div class="nav-pop card">
+            <a href="#/study" data-nav="study">🃏 Flashcards</a>
+            <a href="#/learn" data-nav="learn">🎓 Lessons</a>
+            <a href="#/news" data-nav="news">🗞️ World Desk</a>
+            <a href="#/progress" data-nav="progress">🏆 My progress</a>
+          </div>
+        </details>
       </nav>
       <div class="top-right">
         <a class="xp-pill" href="#/progress" title="Your progress"><span class="lvl">Lv 1</span><span class="xpv">0 XP</span></a>
@@ -33,10 +42,10 @@
     <nav class="bottom-nav" aria-label="Mobile">
       <a href="#/" data-nav="home"><span>🏠</span>Home</a>
       <a href="#/games" data-nav="games"><span>🎮</span>Games</a>
+      <a href="#/play/geofinder" data-nav="geofinder"><span>📷</span>Finder</a>
+      <a href="#/wars" data-nav="wars"><span>⚔️</span>Wars</a>
+      <a href="#/online" data-nav="online"><span>🤺</span>Duels</a>
       <a href="#/atlas" data-nav="atlas"><span>🗺️</span>Atlas</a>
-      <a href="#/online" data-nav="online"><span>⚔️</span>Duels</a>
-      <a href="#/leaderboards" data-nav="leaderboards"><span>🏆</span>Ranks</a>
-      <a href="#/study" data-nav="study"><span>🃏</span>Study</a>
     </nav>
     <footer class="footer">
       <p>Terra · Map data © <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · Country data: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> · Flags: <a href="https://flagcdn.com" target="_blank" rel="noopener">flagcdn</a> · News: Wikipedia & GDELT · <a href="#/news">World Desk</a> · <a href="#/learn">Lessons</a></p>

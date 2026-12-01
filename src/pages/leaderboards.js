@@ -17,6 +17,7 @@ export function render(root, params, query) {
     { id: 'xp', title: '⭐ Top explorers (XP)' },
     { id: 'pvp', title: '⚔️ Online duel rating' },
     { id: dailyBoard(today), title: `🧭 Today’s Compass Hunt (${today})` },
+    { id: `geofinder-${today}`, title: `📷 Today’s Geo Finder (${today})`, unit: 'pts' },
   ];
   let current = query.get('board') || 'xp';
   root.innerHTML = '';
@@ -32,7 +33,7 @@ export function render(root, params, query) {
   const show = async (id) => {
     current = id;
     el.querySelectorAll('.lb-nav button').forEach((b) => b.classList.toggle('on', b.dataset.b === id));
-    const meta = special.find((s) => s.id === id) || BOARD[id] || (id.startsWith('compass-') ? { title: `🧭 Compass Hunt ${id.slice(8)}` } : { title: id });
+    const meta = special.find((s) => s.id === id) || BOARD[id] || (id.startsWith('compass-') ? { title: `🧭 Compass Hunt ${id.slice(8)}` } : id.startsWith('geofinder-') ? { title: `📷 Geo Finder ${id.slice(10)}`, unit: 'pts' } : { title: id });
     main.innerHTML = `<h2>${esc(meta.title)}</h2>${meta.rule ? `<p class="muted small">Ranked setup: ${esc(meta.rule)}</p>` : ''}<div class="loading">Loading…</div>`;
     let rows;
     try {
@@ -44,7 +45,7 @@ export function render(root, params, query) {
       else
         rows = (await topScores(id)).map((r) => ({
           uid: r.uid, name: r.name, photo: r.photo,
-          value: id.startsWith('compass-') ? `${7 - r.score}/6 guesses` : `${r.score}${(meta.unit || '').startsWith('/') ? '' : ' '}${meta.unit || ''}`,
+          value: id.startsWith('compass-') ? `${7 - r.score}/6 guesses` : `${r.score.toLocaleString()}${(meta.unit || '').startsWith('/') ? '' : ' '}${meta.unit || ''}`,
           sub: fmtMs(r.ms),
         }));
     } catch (e) {

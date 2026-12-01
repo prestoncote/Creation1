@@ -5,6 +5,7 @@ A web app for playing geography games, studying the world, and keeping up with g
 ## Features
 
 **🎮 Games** (each earns XP and tracks your personal best)
+- **Geo Finder**: see a real photo from somewhere on Earth and pin where it was taken. You score up to 5,000 points per photo, depending on how close you are. There's a daily challenge, and the photos load from Wikipedia.
 - **Pinpoint**: find countries on a blank, zoomable world map
 - **Flag Frenzy**: flag → country, or country → flag
 - **Capital Cities**: multiple choice or typing (small typos are accepted)
@@ -16,6 +17,8 @@ A web app for playing geography games, studying the world, and keeping up with g
 - **Geo Trivia**: rivers, mountains, oceans, climate, plate tectonics and more
 
 Most games can be filtered by continent.
+
+**⚔️ War Atlas**: 142 major battles from about 850 BC to today, on a world map with a timeline slider and play button. Each battle is coloured by severity (estimated casualties) and has details on its sides, commanders, casualties, weapons, result and key facts. To add battles, edit `src/data/battles.js`.
 
 **📚 Study**
 - **Interactive Atlas**: click any country for its capital, population, area, density, languages, currency, neighbours, outline and a Wikipedia summary. You can colour the map by continent, population, area or density, and compare two countries side by side.

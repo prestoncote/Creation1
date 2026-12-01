@@ -1,7 +1,7 @@
 import { h, esc } from './util.js';
 import { store } from './store.js';
 import { CONTINENTS } from '../data/countries.js';
-import { submitScore, BOARD } from './leaderboard.js';
+import { submitScore, boardTitle } from './leaderboard.js';
 import { account } from './account.js';
 
 let t0 = performance.now(); // start of the current game, set when its HUD appears
@@ -171,7 +171,7 @@ export function results(root, { meta, score, max, xpPer = 10, summary = '', revi
     submitScore(board, score, ms).then((r) => {
       const el = root.querySelector('.lb-result');
       if (!el || !r) return;
-      el.innerHTML = `${r.posted ? '🏆 New leaderboard best! ' : ''}You're <b>#${r.rank}</b> on the <a href="#/leaderboards?board=${encodeURIComponent(board)}">${esc(BOARD[board]?.title || 'leaderboard')}</a> board.`;
+      el.innerHTML = `${r.posted ? '🏆 New leaderboard best! ' : ''}You're <b>#${r.rank}</b> on the <a href="#/leaderboards?board=${encodeURIComponent(board)}">${esc(boardTitle(board))}</a> board.`;
     });
   }
 }

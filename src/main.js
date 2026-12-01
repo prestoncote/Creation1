@@ -11,6 +11,7 @@ import * as progress from './pages/progress.js';
 import * as online from './pages/online.js';
 import * as leaderboards from './pages/leaderboards.js';
 import * as signin from './pages/signin.js';
+import * as wars from './pages/waratlas.js';
 import { account } from './lib/account.js';
 import { esc } from './lib/util.js';
 
@@ -32,7 +33,12 @@ async function route() {
   cleanup?.();
   cleanup = null;
   current = page;
-  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === (page === 'play' ? 'games' : page)));
+  const navKey = page === 'play' ? (parts[1] === 'geofinder' ? 'geofinder' : 'games') : page;
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === navKey));
+  document.querySelector('[data-nav-group]')?.classList.toggle('active', ['study', 'learn', 'news', 'progress'].includes(navKey));
+  document.querySelector('.nav-more')?.removeAttribute('open');
+  document.body.classList.remove('menu-open');
+  document.querySelector('.menu-btn')?.setAttribute('aria-expanded', 'false');
   window.scrollTo(0, 0);
   app.className = 'page-' + page;
   try {
@@ -49,6 +55,7 @@ async function route() {
       case 'online': r = online.render(app, {}, query); break;
       case 'leaderboards': r = leaderboards.render(app, {}, query); break;
       case 'signin': r = signin.render(app, {}, query); break;
+      case 'wars': r = await wars.render(app); break;
       default: app.innerHTML = `<div class="card"><h2>Page not found</h2><a href="#/">Go home</a></div>`;
     }
     if (typeof r === 'function') cleanup = r;
@@ -84,6 +91,19 @@ document.querySelector('.theme-btn').onclick = () => {
   store.save();
   applyTheme(store.get().theme);
 };
+
+// Mobile menu + closing the Learn dropdown on outside clicks
+document.querySelector('.menu-btn').onclick = () => {
+  const open = document.body.classList.toggle('menu-open');
+  document.querySelector('.menu-btn').setAttribute('aria-expanded', String(open));
+  document.querySelector('.nav-more').open = open; // show the Learn links inline in the phone menu
+};
+document.addEventListener('click', (e) => {
+  const more = document.querySelector('.nav-more');
+  if (more?.open && !more.contains(e.target) && !document.body.classList.contains('menu-open')) more.removeAttribute('open');
+  const acctMenu = document.querySelector('.acct-menu');
+  if (acctMenu?.open && !acctMenu.contains(e.target)) acctMenu.removeAttribute('open');
+});
 
 // Account chip in the header
 const acct = document.querySelector('.acct');

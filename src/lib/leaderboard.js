@@ -5,6 +5,7 @@ import { account } from './account.js';
 
 /** Boards a player can rank on. `fmt` turns a stored score into display text. */
 export const BOARDS = [
+  { id: 'geofinder', title: '📷 Geo Finder', rule: 'Everything · 5 photos', unit: 'pts' },
   { id: 'pinpoint', title: '📍 Pinpoint', rule: 'World · 20 rounds', unit: 'pts' },
   { id: 'flags', title: '🏁 Flag Frenzy', rule: 'World · 20 questions · Flag → Country', unit: '/20' },
   { id: 'capitals', title: '🏛️ Capital Cities', rule: 'World · 20 questions · Country → Capital', unit: '/20' },
@@ -22,6 +23,10 @@ export const BOARDS = [
 ];
 export const BOARD = Object.fromEntries(BOARDS.map((b) => [b.id, b]));
 export const dailyBoard = (key) => `compass-${key}`;
+/** Human-readable name for any board id, including the per-day ones. */
+export const boardTitle = (id) =>
+  BOARD[id]?.title ||
+  (id.startsWith('compass-') ? `🧭 Compass Hunt daily (${id.slice(8)})` : id.startsWith('geofinder-') ? `📷 Geo Finder daily (${id.slice(10)})` : 'leaderboard');
 
 const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.ms < b.ms);
 

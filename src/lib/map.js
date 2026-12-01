@@ -81,6 +81,11 @@ export async function createMap(container, opts = {}) {
   }
 
   const labelsG = add('g', { class: 'labels' });
+  // Free-form layer for points, markers and lines (War Atlas, Geo Finder).
+  const overlayG = add('g', { class: 'overlay' });
+  const scalePoints = () => {
+    for (const el of overlayG.querySelectorAll('circle[data-r]')) el.setAttribute('r', (+el.dataset.r / Math.sqrt(k)).toFixed(2));
+  };
 
   // Zoom + pan
   let k = 1;
@@ -92,6 +97,7 @@ export async function createMap(container, opts = {}) {
       g.setAttribute('transform', e.transform.toString());
       svg.style.setProperty('--k', k);
       for (const d of dotsG.children) d.setAttribute('r', Math.max(0.6, 3.2 / Math.sqrt(k)));
+      scalePoints();
     });
   const sel = select(svg).call(z).on('dblclick.zoom', null);
 
@@ -103,6 +109,12 @@ export async function createMap(container, opts = {}) {
   });
   svg.addEventListener('click', (e) => {
     if (dragMoved) return;
+    const pt = e.target?.dataset?.pt;
+    if (pt != null && opts.onPoint) return opts.onPoint(pt, e);
+    if (opts.onMapClick) {
+      const ll = toLatLng(e);
+      if (ll) return opts.onMapClick(ll, e);
+    }
     const id = e.target?.dataset?.id;
     if (id && opts.onClick) opts.onClick(ALL.find((c) => c.id === id), e);
   });
@@ -112,7 +124,24 @@ export async function createMap(container, opts = {}) {
     tip.className = 'map-tip';
     container.appendChild(tip);
   }
+  // Screen position -> [lat, lng], accounting for the current zoom/pan.
+  function toLatLng(e) {
+    const m = g.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const ll = projection.invert([p.x, p.y]);
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1]) || Math.abs(ll[1]) > 90 || Math.abs(ll[0]) > 180) return null;
+    return [ll[1], ll[0]];
+  }
   svg.addEventListener('mousemove', (e) => {
+    const ptTip = e.target?.dataset?.tip;
+    if (ptTip && tip) {
+      const r = container.getBoundingClientRect();
+      tip.textContent = ptTip;
+      tip.style.transform = `translate(${e.clientX - r.left + 12}px, ${e.clientY - r.top + 12}px)`;
+      tip.classList.add('on');
+      return;
+    }
     const id = e.target?.dataset?.id;
     const c = id && ALL.find((x) => x.id === id);
     opts.onHover?.(c || null);
@@ -175,6 +204,32 @@ export async function createMap(container, opts = {}) {
       t.textContent = text ?? c.name;
     },
     clearLabels: () => (labelsG.innerHTML = ''),
+    /** Add a circle at [lat, lng]. Radius shrinks as you zoom so points stay readable. */
+    point(lat, lng, { r = 4, cls = '', key = null, tip: label = '' } = {}) {
+      const p = projection([lng, lat]);
+      if (!p) return null;
+      const el = add('circle', { cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: (r / Math.sqrt(k)).toFixed(2), class: 'pt ' + cls }, overlayG);
+      el.dataset.r = r;
+      if (key != null) el.dataset.pt = key;
+      if (label) el.dataset.tip = label;
+      return el;
+    },
+    /** Great-circle line between two [lat, lng] points. */
+    line(a, b, cls = '') {
+      const d = path({ type: 'LineString', coordinates: [[a[1], a[0]], [b[1], b[0]]] });
+      return d ? add('path', { d, class: 'ov-line ' + cls }, overlayG) : null;
+    },
+    clearOverlay: () => (overlayG.innerHTML = ''),
+    overlay: overlayG,
+    /** Zoom to fit [lat, lng] points. */
+    fitPoints(pts, maxK = 6) {
+      const xy = pts.map(([la, ln]) => projection([ln, la])).filter(Boolean);
+      if (!xy.length) return;
+      const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+      const [x0, x1, y0, y1] = [Math.min(...xs) - 30, Math.max(...xs) + 30, Math.min(...ys) - 30, Math.max(...ys) + 30];
+      const s2 = Math.min(maxK, 0.9 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+      z.transform(sel, zoomIdentity.translate(W / 2, H / 2).scale(Math.max(1, s2)).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+    },
   };
   return api;
 }
