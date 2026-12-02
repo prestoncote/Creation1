@@ -2,9 +2,9 @@ import { h, esc, norm } from './util.js';
 import { COUNTRIES } from '../data/countries.js';
 
 /** Autocomplete input for picking a country. onPick(country). */
-export function countryInput({ placeholder = 'Type a country…', list = COUNTRIES, onPick, exclude = () => false }) {
+export function countryInput({ placeholder = "Type a country…", label = "Country", list = COUNTRIES, onPick, exclude = () => false }) {
   const el = h(`<div class="ac">
-    <input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(placeholder)}" aria-label="Country" role="combobox" aria-expanded="false">
+    <input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" role="combobox" aria-expanded="false">
     <ul class="ac-list" role="listbox"></ul></div>`);
   const input = el.querySelector('input');
   const ul = el.querySelector('ul');
@@ -25,7 +25,7 @@ export function countryInput({ placeholder = 'Type a country…', list = COUNTRI
           .slice(0, 7)
           .map((x) => x.c);
     active = 0;
-    ul.innerHTML = items.map((c, i) => `<li role="option" data-i="${i}" class="${i === active ? 'on' : ''}">${c.flag} ${esc(c.name)}</li>`).join('');
+    ul.innerHTML = items.map((c, i) => `<li role="option" data-i="${i}" class="${i === active ? 'on' : ''}">${c.flag || ""} ${esc(c.name)}</li>`).join('');
     input.setAttribute('aria-expanded', items.length ? 'true' : 'false');
   };
   const choose = (i) => {

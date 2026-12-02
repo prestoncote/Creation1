@@ -18,6 +18,7 @@ export function render(root, params, query) {
     { id: 'pvp', title: '⚔️ Online duel rating' },
     { id: dailyBoard(today), title: `🧭 Today’s Compass Hunt (${today})` },
     { id: `geofinder-${today}`, title: `📷 Today’s Geo Finder (${today})`, unit: 'pts' },
+    { id: `mystery-${today}`, title: `🕵️ Today’s Mystery Person (${today})`, unit: 'pts' },
   ];
   let current = query.get('board') || 'xp';
   root.innerHTML = '';
@@ -33,7 +34,7 @@ export function render(root, params, query) {
   const show = async (id) => {
     current = id;
     el.querySelectorAll('.lb-nav button').forEach((b) => b.classList.toggle('on', b.dataset.b === id));
-    const meta = special.find((s) => s.id === id) || BOARD[id] || (id.startsWith('compass-') ? { title: `🧭 Compass Hunt ${id.slice(8)}` } : id.startsWith('geofinder-') ? { title: `📷 Geo Finder ${id.slice(10)}`, unit: 'pts' } : { title: id });
+    const meta = special.find((s) => s.id === id) || BOARD[id] || (id.startsWith('compass-') ? { title: `🧭 Compass Hunt ${id.slice(8)}` } : id.startsWith('geofinder-') ? { title: `📷 Geo Finder ${id.slice(10)}`, unit: 'pts' } : id.startsWith('mystery-') ? { title: `🕵️ Mystery Person ${id.slice(8)}`, unit: 'pts' } : { title: id });
     main.innerHTML = `<h2>${esc(meta.title)}</h2>${meta.rule ? `<p class="muted small">Ranked setup: ${esc(meta.rule)}</p>` : ''}<div class="loading">Loading…</div>`;
     let rows;
     try {

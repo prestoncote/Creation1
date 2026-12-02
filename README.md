@@ -18,6 +18,13 @@ A web app for playing geography games, studying the world, and keeping up with g
 
 Most games can be filtered by continent.
 
+**📜 History & 📊 Stats games**
+- **Mystery Person**: deduce a famous figure (134 people from 551 BC to today). Each guess compares birth year, era, continent, country, profession, gender, and living or deceased. Filter by time frame, profession, gender or status. There's a daily mode.
+- **Time Machine**: guess the year of 88 historic events.
+- **Which Came First?**: a chronology streak across events, battles and births.
+- **Rank It**: order countries by population, area or density.
+- **Ballpark**: estimate a country's population or area.
+
 **⚔️ War Atlas**: 142 major battles from about 850 BC to today, on a world map with a timeline slider and play button. Each battle is coloured by severity (estimated casualties) and has details on its sides, commanders, casualties, weapons, result and key facts. To add battles, edit `src/data/battles.js`.
 
 **📚 Study**

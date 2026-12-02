@@ -6,6 +6,11 @@ import { account } from './account.js';
 /** Boards a player can rank on. `fmt` turns a stored score into display text. */
 export const BOARDS = [
   { id: 'geofinder', title: '📷 Geo Finder', rule: 'Everything · 5 photos', unit: 'pts' },
+  { id: 'mystery', title: '🕵️ Mystery Person', rule: 'Practice, no filters (score = 9 − guesses)', unit: 'pts' },
+  { id: 'timemachine', title: '⏳ Time Machine', rule: 'All of history · 10 events', unit: 'pts' },
+  { id: 'whichfirst', title: '🔀 Which Came First?', rule: 'Everything', unit: 'streak' },
+  { id: 'rankit', title: '📊 Rank It', rule: 'World · Mixed · 8 rounds', unit: 'pts' },
+  { id: 'ballpark', title: '🎯 Ballpark', rule: 'World · Mixed · 10 questions', unit: 'pts' },
   { id: 'pinpoint', title: '📍 Pinpoint', rule: 'World · 20 rounds', unit: 'pts' },
   { id: 'flags', title: '🏁 Flag Frenzy', rule: 'World · 20 questions · Flag → Country', unit: '/20' },
   { id: 'capitals', title: '🏛️ Capital Cities', rule: 'World · 20 questions · Country → Capital', unit: '/20' },
@@ -26,7 +31,7 @@ export const dailyBoard = (key) => `compass-${key}`;
 /** Human-readable name for any board id, including the per-day ones. */
 export const boardTitle = (id) =>
   BOARD[id]?.title ||
-  (id.startsWith('compass-') ? `🧭 Compass Hunt daily (${id.slice(8)})` : id.startsWith('geofinder-') ? `📷 Geo Finder daily (${id.slice(10)})` : 'leaderboard');
+  (id.startsWith('compass-') ? `🧭 Compass Hunt daily (${id.slice(8)})` : id.startsWith('geofinder-') ? `📷 Geo Finder daily (${id.slice(10)})` : id.startsWith('mystery-') ? `🕵️ Mystery Person daily (${id.slice(8)})` : 'leaderboard');
 
 const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.ms < b.ms);
 
